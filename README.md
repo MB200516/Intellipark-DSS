@@ -64,9 +64,9 @@ Login: `admin` / `admin123`
 | Frontend   | Next.js 14, TypeScript, Tailwind CSS |
 | Maps       | React Leaflet, OpenStreetMap    |
 | Charts     | Recharts                        |
-| Backend    | FastAPI (Python)                |
+| Backend    | FastAPI (Python) + Azure deployment |
 | Auth       | JWT                             |
-| Distance   | Haversine formula               |
+| Distance   | Haversine formula + bidiectional A* |
 
 ---
 
@@ -83,54 +83,7 @@ Login: `admin` / `admin123`
 
 ---
 
-## Risk Score Formula
 
-```
-Risk Score = 40% Predicted Violations
-           + 30% Historical Density
-           + 20% Severity
-           + 10% Growth Trend
-           → Normalised 0–100
-```
-
-| Score  | Level    | Priority  |
-|--------|----------|-----------|
-| 80–100 | Critical | Immediate |
-| 60–79  | High     | Urgent    |
-| 40–59  | Moderate | Scheduled |
-| 0–39   | Low      | Routine   |
-
----
-
-## API Endpoints
-
-| Method | Endpoint                   | Description               |
-|--------|----------------------------|---------------------------|
-| POST   | `/auth/login`              | Authenticate officer      |
-| GET    | `/dashboard/kpi`           | KPI summary               |
-| GET    | `/dashboard/summary`       | Top hotspot summary        |
-| GET    | `/dashboard/risk-distribution` | Risk distribution chart |
-| GET    | `/hotspots`                | All predicted hotspots    |
-| GET    | `/enforcement/ranking`     | Ranked enforcement list   |
-| GET    | `/patrol/recommendations`  | Patrol unit assignments   |
-| GET    | `/health`                  | System health check       |
-
-Swagger UI: http://localhost:8000/docs
-
----
-
-## Design
-
-- **Palette:** Crimson `#8B1E2D`, Dark Crimson `#5E141E`, Cool Grey `#5F6770`, Off White `#F5F3EE`
-- **Typography:** Times New Roman throughout
-- **Layout:** Sharp rectangles, no rounded corners, police command center aesthetic
-- **Loading screen:** Fluid morphing shape, liquid flow lines, crimson drip animation, scan line — 3-second sequence
-
----
-
-*Built for Bengaluru Traffic Police hackathon. Demo credentials: admin / admin123.*
-
----
 
 ## Officer Field App
 
@@ -138,15 +91,6 @@ A companion React Native (Expo) app lives in `officer-app/`. Patrol
 officers log in, share live GPS location over WebSocket, and receive
 real-time assignment pushes when a supervisor assigns them to a
 hotspot from the dashboard.
-
-```bash
-cd officer-app
-npm install
-npx expo start
-```
-
-See `officer-app/README.md` for full network setup (you must point the
-app at your backend's LAN IP if testing on a physical phone).
 
 ### How dashboard and officer app coordinate
 
@@ -166,11 +110,3 @@ app at your backend's LAN IP if testing on a physical phone).
 5. All assignment data is stored in SQLite (`backend/data/intellipark.db`)
    with a full audit trail in `assignment_log`.
 
-## Connecting Your Trained Model
-
-Place your raw violation CSV at `backend/data/violations.csv`. On
-startup the backend runs the full pipeline extracted from your
-notebook (`backend/model_engine.py`) — feature engineering, LightGBM
-training, 14-day forward prediction, and PCII risk scoring — and
-serves real predictions instead of demo data. Check `/health` to
-confirm `"using_real_data": true`.
