@@ -10,6 +10,12 @@ import {
   completeAssignment, fetchMyAssignments, officerLogout,
 } from '../lib/api';
 
+const STATUS_COLORS = {
+  available: '#2E7D32',
+  on_patrol: '#C05000',
+  dispatched: '#A0141E',
+  off_duty: '#777',
+};
 
 const STATUS_LABELS = {
   available: 'AVAILABLE',
